@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: CLI smoke test
+        run: |
+          python -m pxgrid --help
+          python - <<'PY'
+          import numpy as np
+          from PIL import Image
+          palette = np.array([
+              [[20, 30, 60], [222, 66, 57]],
+              [[15, 20, 40], [200, 180, 140]],
+          ], dtype=np.uint8)
+          grid = np.repeat(np.repeat(palette, 8, axis=0), 8, axis=1)
+          Image.fromarray(grid).save("grid.png")
+          ramp = np.tile(np.arange(256, dtype=np.uint8), (144, 1))
+          Image.fromarray(np.stack([ramp] * 3, axis=-1)).save("smooth.png")
+          PY
+          python -m pxgrid audit grid.png smooth.png
+          python -m pxgrid audit grid.png --expect-grid
+          python -m pxgrid normalize grid.png --out out --mode grid --base 4
+          test -f out/grid_px.png

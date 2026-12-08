@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pxgrid"
+version = "0.1.0"
+description = "Audit and normalize AI-generated pixel-art frames for video pipelines"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Willow Jack", email = "w425402@gmail.com" }]
+keywords = ["pixel-art", "pixel-art-detection", "video", "frame", "upscale", "nearest-neighbour"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = ["numpy>=1.24", "Pillow>=10.0"]
+
+[project.urls]
+Homepage = "https://github.com/w425402-boop/pxgrid"
+Issues = "https://github.com/w425402-boop/pxgrid/issues"
+Changelog = "https://github.com/w425402-boop/pxgrid/blob/main/CHANGELOG.md"
+
+[project.scripts]
+pxgrid = "pxgrid.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pxgrid = ["py.typed"]
